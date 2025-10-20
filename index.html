@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>🔥 Quiz – Les Hébos sexuels (comparatif)</title>
+<style>
+  :root { --bg:#0c0c0f; --card:#15151b; --muted:#9aa0a6; --text:#eaecef; --accent:#44d18d; --accent2:#8a7dff; --danger:#ff6b6b;}
+  html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Arial,sans-serif;}
+  .wrap{max-width:860px;margin:24px auto;padding:0 16px;}
+  .card{background:var(--card);border:1px solid #262633;border-radius:16px;padding:20px;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+  h1{font-size:1.4rem;margin:0 0 6px}
+  .sub{color:var(--muted);margin-bottom:18px}
+  .row{display:flex;gap:12px;flex-wrap:wrap}
+  .btn{appearance:none;border:1px solid #2a2a33;background:#1a1a22;color:var(--text);padding:12px 16px;border-radius:12px;font-weight:600;cursor:pointer;transition:.15s;user-select:none}
+  .btn:hover{transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent;color:#0b0b0e}
+  .btn.ghost{background:transparent}
+  .btn.block{width:100%;text-align:center}
+  .btn.small{padding:8px 10px;font-weight:600;border-radius:10px}
+  .qcard{margin-top:12px}
+  .qtitle{font-size:1.05rem;margin-bottom:12px}
+  .choice{display:block;border:1px solid #2a2a33;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer;background:#181821}
+  .choice.selected{outline:2px solid var(--accent);border-color:transparent;background:#10231c}
+  .progress{height:10px;background:#1a1a25;border-radius:999px;overflow:hidden;margin:10px 0 4px}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+  .muted{color:var(--muted)}
+  .foot{display:flex;gap:10px;justify-content:space-between;margin-top:14px;flex-wrap:wrap}
+  .grid2{display:grid;grid-template-columns:1fr;gap:12px}
+  @media(min-width:720px){.grid2{grid-template-columns:1fr 1fr}}
+  .mono{font-family:ui-monospace,Consolas,Menlo,monospace}
+  .pill{display:inline-block;padding:6px 10px;border-radius:999px;border:1px solid #31313b;color:#c9ccd3;background:#17171f}
+  table{width:100%;border-collapse:collapse;border:1px solid #2b2b36;border-radius:12px;overflow:hidden}
+  th,td{border-bottom:1px solid #2b2b36;text-align:left;padding:10px;vertical-align:top}
+  tr:nth-child(odd) td{background:#15151b}
+  .score{font-size:2.2rem;font-weight:800}
+  .center{text-align:center}
+  a.link{color:#7dd3fc;text-decoration:none}
+  .warn{color:#ffd166}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card" id="app">
+    <h1>🔥 Quiz – Les Hébos sexuels</h1>
+    <div class="sub">Exploration sans filtre de ton univers érotique — et comparaison à deux avec un lien partageable.</div>
+
+    <!-- Vue d'accueil -->
+    <div id="view-start" hidden>
+      <div class="grid2">
+        <div>
+          <div class="pill">Étape 1</div>
+          <h3>Choisis ton mode</h3>
+          <div class="row">
+            <button class="btn" id="btn-asA">Je suis la personne A</button>
+            <button class="btn" id="btn-asB">Je suis la personne B</button>
+            <button class="btn ghost" id="btn-solo">Mode solo</button>
+          </div>
+          <p class="muted" style="margin-top:8px">Pas d’inscription. Tout se passe dans l’URL (encodé) ou en local sur ton appareil.</p>
+        </div>
+        <div>
+          <div class="pill">Ou</div>
+          <h3>Tu as reçu un lien ?</h3>
+          <p>Si tu arrives d’un lien envoyé par l’autre personne, clique simplement <button class="btn small" id="btn-readLink">Continuer</button></p>
+          <p class="muted">L’app détecte et préremplit automatiquement ce qui est nécessaire.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue question -->
+    <div id="view-quiz" hidden>
+      <div class="progress"><div class="bar" id="bar"></div></div>
+      <div class="muted"><span id="progress">Question 1/25</span> · <span id="who"></span></div>
+      <div class="qcard">
+        <div class="qtitle" id="qtitle"></div>
+        <div id="choices"></div>
+      </div>
+      <div class="foot">
+        <button class="btn ghost" id="btn-prev">Précédent</button>
+        <div class="row">
+          <button class="btn" id="btn-next">Suivant</button>
+          <button class="btn primary" id="btn-finish" hidden>Terminer</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue de partage -->
+    <div id="view-share" hidden>
+      <h3>Partage le lien à l’autre personne</h3>
+      <p>Envoie-lui ce lien. Elle/il répondra à son tour et la compatibilité s’affichera automatiquement.</p>
+      <div class="mono card" style="background:#101015;border-color:#20202a;margin:12px 0" id="sharebox"></div>
+      <div class="row">
+        <button class="btn" id="btn-copy">Copier le lien</button>
+        <button class="btn ghost" id="btn-open">Ouvrir pour tester</button>
+      </div>
+      <p class="muted" style="margin-top:8px">Astuce : garde ce lien dans vos messages. Tout est encodé dans l’URL, rien n’est stocké en ligne.</p>
+    </div>
+
+    <!-- Vue résultats -->
+    <div id="view-result" hidden>
+      <div class="center">
+        <div class="pill">Compatibilité</div>
+        <div class="score" id="score">—%</div>
+        <div id="msg" style="margin:6px 0 14px"></div>
+        <div class="row center" style="justify-content:center">
+          <button class="btn" id="btn-restart">Refaire</button>
+          <button class="btn ghost" id="btn-copyBoth">Partager nos résultats</button>
+        </div>
+      </div>
+      <h3 style="margin-top:18px">Réponses côte à côte</h3>
+      <div class="muted" id="legend"></div>
+      <div class="card" style="background:#101015;border-color:#20202a;margin-top:8px">
+        <div style="overflow:auto">
+          <table id="tbl"></table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Vue solo -->
+    <div id="view-solo" hidden>
+      <h3>Résultats (mode solo)</h3>
+      <p>Tu peux maintenant <strong>générer un lien</strong> et inviter quelqu’un à répondre pour comparer.</p>
+      <div class="row">
+        <button class="btn" id="btn-soloShare">Créer un lien à partager</button>
+        <button class="btn ghost" id="btn-soloAgain">Recommencer</button>
+      </div>
+    </div>
+
+    <noscript><p class="warn">Active JavaScript pour utiliser le quiz.</p></noscript>
+  </div>
+</div>
+
+<script>
+/* =========================
+   Données du quiz (25 Q)
+   ========================= */
+const QUESTIONS = [
+  ["Quand ton désir monte, tu préfères :", "A) Prendre le contrôle", "B) Te laisser guider", "C) Que ça devienne un vrai duel"],
+  ["Le lieu qui t’excite le plus :", "A) Un endroit public risqué", "B) Ton lit, mais avec ambiance", "C) Un lieu totalement inattendu"],
+  ["Tu découvres que ton/ta partenaire a un fantasme étrange :", "A) Tu veux tout savoir", "B) Tu veux l’essayer", "C) Tu fais semblant d’être choqué… mais t’adores ça"],
+  ["Tu préfères :", "A) Les longues préliminaires lentes", "B) Les sessions brèves mais intenses", "C) Une alternance des deux"],
+  ["La nudité pour toi, c’est :", "A) Une libération", "B) Un outil de séduction", "C) Une arme de domination"],
+  ["Si tu pouvais enregistrer une seule nuit pour la revoir :", "A) Celle où tout était parfait", "B) Celle où tu t’es lâché sans penser", "C) Celle qui t’a laissé des marques"],
+  ["Quand tu séduis, tu :", "A) Joues avec les mots", "B) Utilises le regard", "C) Laisses ton silence faire le travail"],
+  ["Tu préfères explorer :", "A) Le plaisir mental", "B) Le plaisir physique", "C) Le mélange des deux"],
+  ["Le bruit du désir :", "A) Un souffle", "B) Un cri", "C) Un silence lourd"],
+  ["Le regard pendant l’acte :", "A) Tu l’évites", "B) Tu le cherches", "C) Tu le provoques"],
+  ["Le matin après :", "A) Café et câlins", "B) Silence satisfait", "C) Round 2"],
+  ["Tes fantasmes, tu :", "A) Les gardes pour toi", "B) Les partages subtilement", "C) Les proposes sans détour"],
+  ["Si ton/ta partenaire te fait un massage, qu’est-ce que tu désires le plus réellement :", "A) Qu’il/elle continue sans arrière-pensée", "B) Que ça dérape lentement", "C) Que ça parte en feu dès la première minute"],
+  ["Ton rapport à la dominance :", "A) Curieux", "B) Expérimenté", "C) Polyvalent"],
+  ["La voix qui t’excite le plus :", "A) Grave et lente", "B) Chuchotée", "C) Naturelle mais assumée"],
+  ["Tu préfères que ce soit :", "A) Sauvage", "B) Contrôlé", "C) Imprévisible"],
+  ["Le vêtement le plus érotique selon toi :", "A) Rien", "B) Ce qu’on enlève lentement", "C) Ce qu’on garde exprès"],
+  ["Quelles sont les chances que tu le fasses le premier soir :", "A) Aucune", "B) Si la connexion est là, pourquoi pas", "C) Clairement oui"],
+  ["Si ton/ta partenaire veut tester quelque chose de nouveau :", "A) Tu poses des questions", "B) Tu dis “montre-moi”", "C) Tu réponds “vas-y fort”"],
+  ["La lumière pendant :", "A) Éteinte", "B) Douce", "C) Pleine face, j’assume"],
+  ["Ton signe de passion :", "A) Tes mains", "B) Ton regard", "C) Ton rythme"],
+  ["Pour toi, bien frencher c’est :", "A) Essentiel, c’est là que tout commence", "B) Secondaire, mais agréable", "C) Pas si important, l’alchimie est ailleurs"],
+  ["Si quelqu’un t’observe :", "A) Tu figes", "B) Tu joues avec", "C) Tu t’exhibes"],
+  ["Le mot “interdit” t’évoque :", "A) Excitation", "B) Danger", "C) Curiosité"],
+  ["Pour toi, le sexe parfait c’est :", "A) Quand le corps oublie la tête", "B) Quand tout est dit sans mot", "C) Quand le temps s’arrête"],
+];
+
+const STATE = {
+  role: null,          // "A" | "B" | "SOLO"
+  idx: 0,
+  answers: new Array(QUESTIONS.length).fill(null), // 0=A,1=B,2=C
+  partnerData: null,   // {a: "encoded", b:"encoded"}
+  fromURL: {},         // parsed params
+};
+
+const el = id => document.getElementById(id);
+const $start = el('view-start'), $quiz = el('view-quiz'), $share = el('view-share'),
+      $res = el('view-result'), $solo = el('view-solo');
+const $progress = el('progress'), $who = el('who'), $bar = el('bar'), $qtitle = el('qtitle'),
+      $choices = el('choices'), $tbl = el('tbl'), $score = el('score'), $msg = el('msg'),
+      $legend = el('legend'), $sharebox = el('sharebox');
+
+const btnPrev = el('btn-prev'), btnNext = el('btn-next'), btnFinish = el('btn-finish');
+const btnAsA = el('btn-asA'), btnAsB = el('btn-asB'), btnSolo = el('btn-solo');
+const btnReadLink = el('btn-readLink');
+const btnCopy = el('btn-copy'), btnOpen = el('btn-open');
+const btnRestart = el('btn-restart'), btnCopyBoth = el('btn-copyBoth');
+const btnSoloShare = el('btn-soloShare'), btnSoloAgain = el('btn-soloAgain');
+
+/* Utils */
+function enc(arr){ return btoa(arr.join('')); }
+function dec(s){ return (atob(s||'')||'').split('').map(x=>Number(x)); }
+function parseURL(){
+  const u = new URL(location.href);
+  const q = Object.fromEntries(u.searchParams.entries());
+  return q;
+}
+function setHashSilent(v){ history.replaceState(null,'',v); }
+function show(view){
+  [$start,$quiz,$share,$res,$solo].forEach(v=>v.hidden = (v!==view));
+}
+function updateProgress(){
+  const n = QUESTIONS.length;
+  $progress.textContent = `Question ${STATE.idx+1}/${n}`;
+  $bar.style.width = `${(STATE.idx)/ (n-1) * 100}%`;
+  $who.textContent = STATE.role === 'SOLO' ? 'Mode solo' : `Tu réponds en tant que ${STATE.role}`;
+}
+function renderQuestion(){
+  const i = STATE.idx;
+  const [title, A, B, C] = QUESTIONS[i];
+  $qtitle.textContent = title;
+  $choices.innerHTML = '';
+  [A,B,C].forEach((label, k)=>{
+    const div = document.createElement('div');
+    div.className = 'choice';
+    div.textContent = label;
+    if(STATE.answers[i] === k) div.classList.add('selected');
+    div.addEventListener('click', ()=>{
+      STATE.answers[i] = k;
+      [...$choices.children].forEach(ch=>ch.classList.remove('selected'));
+      div.classList.add('selected');
+      // auto-advance on tap for speed (mobile-friendly), except last
+      if(i < QUESTIONS.length-1){ setTimeout(()=>btnNext.click(), 90); }
+      else { btnFinish.hidden = false; btnNext.hidden = true; }
+    }, {passive:true});
+    $choices.appendChild(div);
+  });
+  btnPrev.disabled = (i===0);
+  btnNext.hidden = (i===QUESTIONS.length-1);
+  btnFinish.hidden = (i!==QUESTIONS.length-1);
+  updateProgress();
+}
+function requireAnswered(i){
+  return STATE.answers[i] !== null;
+}
+
+/* Scoring:
+   - égalité parfaite = 1 point
+   - adjacent (A vs B ou B vs C) = 0.5 point
+   - opposé (A vs C) = 0 point
+*/
+function scoreCompat(aArr, bArr){
+  let s = 0, max = aArr.length;
+  for(let i=0;i<max;i++){
+    const a=aArr[i], b=bArr[i];
+    if(a===b) s += 1;
+    else if (a===null || b===null) s += 0; // sécurité
+    else if (Math.abs(a-b)===1) s += .5;
+  }
+  return Math.round((s/max)*100);
+}
+function finalMessage(pct){
+  if(pct>=85) return "Explosion contrôlée. Vous vous allumez à la même fréquence — c’est presque criminel. 🔥";
+  if(pct>=70) return "Chimie claire et nette. Avec un peu de timing, ça va devenir dangereux… dans le bon sens. 😉";
+  if(pct>=40) return "Il y a des étincelles, mais aussi des zones à apprivoiser. Parlez, testez, ajustez. 😏";
+  return "Tension intéressante, styles différents. Si vous jouez la curiosité, ça peut surprendre. 🌙";
+}
+function labelOf(idx){
+  return ['A','B','C'][idx] || '—';
+}
+function shortRole(r){ return r==='A'?'A':'B'; }
+
+/* Vue résultats */
+function renderResults(aArr, bArr, from){
+  show($res);
+  const pct = scoreCompat(aArr,bArr);
+  $score.textContent = pct + '%';
+  $msg.textContent = finalMessage(pct);
+  $legend.textContent = `Comparaison ${from==='self'?'(vous venez de compléter à deux)':''} — Personne A vs Personne B`;
+  // Tableau
+  const header = `<tr><th>#</th><th>Énoncé</th><th>A</th><th>B</th></tr>`;
+  const rows = QUESTIONS.map((q, i)=>{
+    const [title, A,B,C] = q;
+    const map = [A,B,C];
+    const a = map[aArr[i]] || '—';
+    const b = map[bArr[i]] || '—';
+    return `<tr><td>${i+1}</td><td>${title}</td><td>${a}</td><td>${b}</td></tr>`;
+  }).join('');
+  $tbl.innerHTML = header + rows;
+
+  // Lien partage résultat (compact)
+  const url = new URL(location.href.split('?')[0], location.origin + location.pathname);
+  url.searchParams.set('a', enc(aArr));
+  url.searchParams.set('b', enc(bArr));
+  el('btn-copyBoth').onclick = ()=>copyToClipboard(url.toString());
+}
+
+/* Partage pour l’autre */
+function buildShareLinkForOther(myRole, myAnswers){
+  const url = new URL(location.href.split('?')[0], location.origin + location.pathname);
+  const key = myRole==='A' ? 'a' : 'b';
+  url.searchParams.set(key, enc(myAnswers));
+  // Indice pour l’autre rôle (optionnel)
+  url.searchParams.set('expect', myRole==='A'?'B':'A');
+  return url.toString();
+}
+
+/* Clipboard */
+async function copyToClipboard(text){
+  try{ await navigator.clipboard.writeText(text); toast("Lien copié ✅"); }
+  catch(e){ // fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand('copy'); toast("Lien copié ✅"); }
+    catch(_){ toast("Copie impossible – sélectionne le lien manuellement.", true); }
+    finally{ document.body.removeChild(ta); }
+  }
+}
+function toast(msg, warn=false){
+  const t = document.createElement('div');
+  t.textContent = msg;
+  t.style.position='fixed'; t.style.left='50%'; t.style.transform='translateX(-50%)';
+  t.style.bottom='18px'; t.style.padding='10px 14px'; t.style.borderRadius='10px';
+  t.style.background = warn? '#3a2a20' : '#11261b';
+  t.style.border = '1px solid ' + (warn? '#7a4a2a' : '#1b4d3a');
+  t.style.color='#eaecef'; t.style.zIndex=9999;
+  document.body.appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transition='opacity .3s'; }, 1800);
+  setTimeout(()=>t.remove(), 2200);
+}
+
+/* Navigation */
+btnPrev.addEventListener('click', ()=>{
+  if(STATE.idx>0){ STATE.idx--; renderQuestion(); }
+});
+btnNext.addEventListener('click', ()=>{
+  if(!requireAnswered(STATE.idx)){ toast("Choisis une option pour continuer.", true); return; }
+  if(STATE.idx < QUESTIONS.length-1){ STATE.idx++; renderQuestion(); }
+});
+btnFinish.addEventListener('click', ()=>{
+  if(!requireAnswered(STATE.idx)){ toast("Choisis une option pour terminer.", true); return; }
+  const done = STATE.answers.slice();
+  if(STATE.role==='SOLO'){
+    show($solo);
+  }else{
+    // Si on a déjà les réponses de l’autre dans l’URL, on calcule; sinon on génère un lien
+    const hasPartner = (STATE.role==='A' ? STATE.fromURL.b : STATE.fromURL.a);
+    if(hasPartner){
+      const other = STATE.role==='A' ? dec(STATE.fromURL.b) : dec(STATE.fromURL.a);
